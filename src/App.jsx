@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Icon } from 'leaflet';
+import { divIcon } from 'leaflet';
 import {
   MapContainer,
   Marker,
@@ -7,9 +7,6 @@ import {
   TileLayer,
   useMap,
 } from 'react-leaflet';
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import { demoPlaces } from './data/demoPlaces.js';
 import { hasSupabaseConfig, supabase } from './lib/supabase.js';
 
@@ -19,7 +16,7 @@ const ABKHAZIA_BOUNDS = [
   [43.65, 41.95],
 ];
 const DEFAULT_ZOOM = 9;
-const MIN_ZOOM = 8;
+const MIN_ZOOM = 9;
 const MAX_ZOOM = 17;
 const SELECTED_PLACE_ZOOM = 12;
 const ALL_CATEGORIES = 'Все места';
@@ -66,14 +63,12 @@ const WHY_VISIT_BY_TITLE = {
     'Атмосферное место для тех, кто любит необычные маршруты, горные виды и индустриальную историю.',
 };
 
-const leafletMarkerIcon = new Icon({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
+const leafletMarkerIcon = divIcon({
+  className: 'place-marker',
+  html: '<span></span>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 28],
+  popupAnchor: [0, -28],
 });
 
 function MapFocus({ place }) {
@@ -302,12 +297,13 @@ function App() {
               maxZoom={MAX_ZOOM}
               maxBounds={ABKHAZIA_BOUNDS}
               maxBoundsViscosity={1.0}
+              worldCopyJump={false}
               scrollWheelZoom
               className="map"
             >
               <TileLayer
-                attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'
-                url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+                attribution='Tiles &copy; Esri, Garmin, FAO, NOAA, USGS & contributors'
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
               />
               <MapFocus place={selectedPlace} />
               {filteredPlaces.map((place) => (
@@ -316,12 +312,24 @@ function App() {
                   icon={leafletMarkerIcon}
                   position={[place.latitude, place.longitude]}
                   eventHandlers={{
-                    click: () => handlePlaceSelect(place, true),
+                    click: () => handlePlaceSelect(place),
                   }}
                 >
-                  <Popup>
-                    <strong>{place.title}</strong>
-                    <span>{place.city}</span>
+                  <Popup className="place-popup">
+                    <article>
+                      <img src={place.image_url} alt={place.title} />
+                      <div>
+                        <strong>{place.title}</strong>
+                        <span>{place.category}</span>
+                        <small>{place.city}</small>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handlePlaceSelect(place, true)}
+                      >
+                        Смотреть карточку
+                      </button>
+                    </article>
                   </Popup>
                 </Marker>
               ))}
@@ -493,11 +501,11 @@ function shouldShowSwimming(place) {
 function formatRouteDifficulty(value) {
   const normalizedValue = normalizeCategory(value).toLowerCase();
   const labels = {
-    легко: '🥾 Легкий маршрут',
-    средне: '🥾 Маршрут средней сложности',
-    сложно: '🥾 Сложный маршрут',
+    легко: '🥾 Лёгкий маршрут',
+    средне: '🥾 Средний маршрут',
+    сложно: '⛰ Сложный маршрут',
     'только внедорожник': '🚙 Только внедорожник',
-    'пеший маршрут': '🥾 Пеший маршрут',
+    'пеший маршрут': '🚶 Пеший маршрут',
   };
 
   return labels[normalizedValue] ?? value;

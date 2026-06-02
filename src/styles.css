@@ -187,21 +187,77 @@ button {
 
 .map {
   width: 100%;
-  height: clamp(460px, 56vh, 560px);
+  height: clamp(380px, 48vh, 480px);
 }
 
-.leaflet-popup-content {
+.place-marker {
   display: grid;
-  gap: 4px;
-  min-width: 150px;
+  place-items: center;
+  border: 0;
+  background: transparent;
 }
 
-.leaflet-popup-content strong {
+.place-marker span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #ffffff;
+  border-radius: 999px 999px 999px 0;
+  background: #d92d20;
+  box-shadow: 0 8px 18px rgba(31, 42, 46, 0.28);
+  transform: rotate(-45deg);
+}
+
+.place-popup .leaflet-popup-content {
+  width: 220px;
+  margin: 12px;
+}
+
+.place-popup article {
+  display: grid;
+  gap: 10px;
+}
+
+.place-popup img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.place-popup strong,
+.place-popup span,
+.place-popup small {
+  display: block;
+}
+
+.place-popup strong {
   color: var(--ink);
+  font-size: 1rem;
 }
 
-.leaflet-popup-content span {
+.place-popup span {
+  color: var(--accent-dark);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.place-popup small {
   color: var(--muted);
+}
+
+.place-popup button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.place-popup button:hover {
+  background: var(--accent-dark);
 }
 
 .sidebar {
@@ -451,7 +507,7 @@ button {
 
   .map-panel,
   .map {
-    height: 500px;
+    height: 430px;
   }
 
   .details-grid {
@@ -483,7 +539,7 @@ button {
 
   .map-panel,
   .map {
-    height: 380px;
+    height: 340px;
   }
 
   .place-row {
