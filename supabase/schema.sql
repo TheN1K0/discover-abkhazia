@@ -21,3 +21,19 @@ on places
 for select
 to anon
 using (true);
+
+create table if not exists categories (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  created_at timestamptz not null default now()
+);
+
+alter table categories enable row level security;
+
+drop policy if exists "Public categories are readable" on categories;
+
+create policy "Public categories are readable"
+on categories
+for select
+to anon
+using (true);
