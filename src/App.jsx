@@ -102,7 +102,7 @@ function App() {
       const placesRequest = supabase
         .from('places')
         .select(
-          'id,title,description,category,city,latitude,longitude,image_url,difficulty,parking,created_at',
+          'id,title,description,category,city,latitude,longitude,image_url,difficulty,route_difficulty,visit_time,parking,parking_status,swimming,food_nearby,popularity,created_at',
         )
         .order('created_at', { ascending: false });
 
@@ -350,6 +350,17 @@ function PlaceCard({ place }) {
   }
 
   const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`;
+  const routeDifficulty = place.route_difficulty ?? place.difficulty;
+  const placeDetails = [
+    ['Район', place.city],
+    ['Сложность маршрута', routeDifficulty],
+    ['Время посещения', place.visit_time],
+    ['Парковка', place.parking_status ?? getLegacyParkingLabel(place.parking)],
+    ['Можно купаться', place.swimming],
+    ['Еда рядом', place.food_nearby],
+    ['Популярность', place.popularity],
+    ['Координаты', formatCoordinates(place.latitude, place.longitude)],
+  ];
 
   return (
     <section className="place-card" id="place-card">
@@ -363,31 +374,18 @@ function PlaceCard({ place }) {
             <p className="eyebrow">{place.category}</p>
             <h2>{place.title}</h2>
           </div>
-          <span className="pill">{place.difficulty}</span>
+          <span className="pill">{formatDetailValue(routeDifficulty)}</span>
         </div>
 
         <p className="description">{place.description}</p>
 
         <dl className="details-grid">
-          <div>
-            <dt>Город/район</dt>
-            <dd>{place.city}</dd>
-          </div>
-          <div>
-            <dt>Сложность</dt>
-            <dd>{place.difficulty}</dd>
-          </div>
-          <div>
-            <dt>Парковка</dt>
-            <dd>{place.parking ? 'Есть' : 'Нет'}</dd>
-          </div>
-          <div>
-            <dt>Координаты</dt>
-            <dd>
-              {Number(place.latitude).toFixed(4)},{' '}
-              {Number(place.longitude).toFixed(4)}
-            </dd>
-          </div>
+          {placeDetails.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{formatDetailValue(value)}</dd>
+            </div>
+          ))}
         </dl>
 
         <a className="route-button" href={routeUrl} target="_blank" rel="noreferrer">
@@ -396,6 +394,44 @@ function PlaceCard({ place }) {
       </div>
     </section>
   );
+}
+
+function getLegacyParkingLabel(parking) {
+  if (parking === true) {
+    return 'Есть';
+  }
+
+  if (parking === false) {
+    return 'Нет';
+  }
+
+  return '';
+}
+
+function formatDetailValue(value) {
+  if (typeof value === 'number') {
+    return String(value);
+  }
+
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim();
+  }
+
+  return 'Уточняется';
+}
+
+function formatCoordinates(latitude, longitude) {
+  const normalizedLatitude = Number(latitude);
+  const normalizedLongitude = Number(longitude);
+
+  if (
+    Number.isFinite(normalizedLatitude) &&
+    Number.isFinite(normalizedLongitude)
+  ) {
+    return `${normalizedLatitude.toFixed(4)}, ${normalizedLongitude.toFixed(4)}`;
+  }
+
+  return '';
 }
 
 export default App;

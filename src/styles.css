@@ -398,6 +398,7 @@ button {
 .details-grid dd {
   margin: 6px 0 0;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .route-button {
