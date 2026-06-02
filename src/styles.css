@@ -179,7 +179,6 @@ button {
 }
 
 .map-panel {
-  min-height: 660px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -188,7 +187,7 @@ button {
 
 .map {
   width: 100%;
-  height: 660px;
+  height: clamp(460px, 56vh, 560px);
 }
 
 .leaflet-popup-content {
@@ -321,6 +320,7 @@ button {
   min-height: 360px;
   margin-top: 18px;
   overflow: hidden;
+  scroll-margin-top: 96px;
 }
 
 .empty-card {
@@ -376,9 +376,32 @@ button {
   line-height: 1.7;
 }
 
+.why-visit {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(8, 125, 98, 0.18);
+  border-radius: 8px;
+  background: var(--soft);
+}
+
+.why-visit span {
+  color: var(--accent-dark);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.why-visit p {
+  margin: 0;
+  color: #34494d;
+  line-height: 1.6;
+}
+
 .details-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
 }
@@ -391,8 +414,12 @@ button {
 }
 
 .details-grid dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
   font-size: 0.82rem;
+  font-weight: 700;
 }
 
 .details-grid dd {
@@ -424,8 +451,7 @@ button {
 
   .map-panel,
   .map {
-    min-height: 540px;
-    height: 540px;
+    height: 500px;
   }
 
   .details-grid {
@@ -457,8 +483,7 @@ button {
 
   .map-panel,
   .map {
-    min-height: 420px;
-    height: 420px;
+    height: 380px;
   }
 
   .place-row {

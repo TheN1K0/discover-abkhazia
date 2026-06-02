@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from 'leaflet';
 import {
   MapContainer,
@@ -31,6 +31,40 @@ const FALLBACK_CATEGORIES = [
   'Пляжи',
   'Горы',
 ];
+const WATER_CATEGORIES = ['Озера', 'Пляжи', 'Водопады', 'Реки', 'Каньоны'];
+const WATER_TITLE_KEYWORDS = ['озеро', 'пляж', 'водопад', 'каньон', 'набережная'];
+const WHY_VISIT_BY_TITLE = {
+  'Озеро Рица':
+    'Одно из самых известных мест Абхазии с горными видами, чистым воздухом и красивой дорогой через ущелья.',
+  'Новоафонская пещера':
+    'Место впечатляет масштабом подземных залов и ощущением настоящего путешествия внутрь горы.',
+  'Новоафонский монастырь':
+    'Историческое место с красивой архитектурой, атмосферой старого Нового Афона и видом на окрестности.',
+  'Анакопийская крепость':
+    'Сюда стоит подняться ради древних стен, панорамных видов и ощущения старой истории на вершине горы.',
+  'Гегский водопад':
+    'Один из самых мощных природных маршрутов Абхазии: дорога, скалы и водопад создают сильное впечатление.',
+  'Юпшарский каньон':
+    'Каньон хорош для короткой остановки на дороге к Рице: высокие стены ущелья сразу задают горное настроение.',
+  'Водопад Девичьи слезы':
+    'Небольшая, но фотогеничная остановка по пути к главным горным маршрутам Гагрского района.',
+  'Водопад Мужские слезы':
+    'Живописная точка на дороге к Рице, которую удобно добавить в маршрут вместе с каньоном и озерами.',
+  'Голубое озеро':
+    'Яркий цвет воды и удобное расположение делают озеро идеальной короткой остановкой в горах.',
+  'Пицундский пляж':
+    'Хорошее место для спокойного отдыха у моря, прогулок вдоль берега и купания в теплый сезон.',
+  'Колоннада в Гагре':
+    'Одна из самых узнаваемых локаций старой Гагры, подходящая для прогулки, фото и вечернего маршрута.',
+  'Замок принца Ольденбургского':
+    'Место с историей старого курорта, необычной архитектурой и атмосферой приморской Гагры.',
+  'Сухумская набережная':
+    'Приятный городской маршрут у моря с кафе, пальмами и спокойным ритмом Сухума.',
+  'Беслетский мост':
+    'Камерная историческая точка в зеленом ущелье, где легко почувствовать старую Абхазию без суеты.',
+  Акармара:
+    'Атмосферное место для тех, кто любит необычные маршруты, горные виды и индустриальную историю.',
+};
 
 const leafletMarkerIcon = new Icon({
   iconUrl: markerIcon,
@@ -79,6 +113,7 @@ function getUniqueCategories(categoryLists) {
 }
 
 function App() {
+  const placeCardRef = useRef(null);
   const [places, setPlaces] = useState([]);
   const [supabaseCategories, setSupabaseCategories] = useState([]);
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORIES);
@@ -194,6 +229,23 @@ function App() {
     setSelectedPlace(nextPlace ?? null);
   }
 
+  function scrollToPlaceCard() {
+    window.requestAnimationFrame(() => {
+      placeCardRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  }
+
+  function handlePlaceSelect(place, shouldScroll = false) {
+    setSelectedPlace(place);
+
+    if (shouldScroll) {
+      scrollToPlaceCard();
+    }
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -230,7 +282,7 @@ function App() {
                 <button
                   className="text-button"
                   type="button"
-                  onClick={() => setSelectedPlace(placeOfTheDay)}
+                  onClick={() => handlePlaceSelect(placeOfTheDay, true)}
                 >
                   Смотреть на карте
                 </button>
@@ -254,8 +306,8 @@ function App() {
               className="map"
             >
               <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'
+                url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
               />
               <MapFocus place={selectedPlace} />
               {filteredPlaces.map((place) => (
@@ -264,7 +316,7 @@ function App() {
                   icon={leafletMarkerIcon}
                   position={[place.latitude, place.longitude]}
                   eventHandlers={{
-                    click: () => setSelectedPlace(place),
+                    click: () => handlePlaceSelect(place, true),
                   }}
                 >
                   <Popup>
@@ -319,7 +371,7 @@ function App() {
                     }
                     key={place.id}
                     type="button"
-                    onClick={() => setSelectedPlace(place)}
+                    onClick={() => handlePlaceSelect(place, true)}
                   >
                     <span>
                       <strong>{place.title}</strong>
@@ -333,16 +385,16 @@ function App() {
           </aside>
         </section>
 
-        <PlaceCard place={selectedPlace} />
+        <PlaceCard place={selectedPlace} cardRef={placeCardRef} />
       </main>
     </div>
   );
 }
 
-function PlaceCard({ place }) {
+function PlaceCard({ place, cardRef }) {
   if (!place) {
     return (
-      <section className="place-card empty-card" id="place-card">
+      <section className="place-card empty-card" id="place-card" ref={cardRef}>
         <h2>Выберите место</h2>
         <p>Карточка появится здесь после выбора точки на карте или в списке.</p>
       </section>
@@ -351,19 +403,10 @@ function PlaceCard({ place }) {
 
   const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`;
   const routeDifficulty = place.route_difficulty ?? place.difficulty;
-  const placeDetails = [
-    ['Район', place.city],
-    ['Сложность маршрута', routeDifficulty],
-    ['Время посещения', place.visit_time],
-    ['Парковка', place.parking_status ?? getLegacyParkingLabel(place.parking)],
-    ['Можно купаться', place.swimming],
-    ['Еда рядом', place.food_nearby],
-    ['Популярность', place.popularity],
-    ['Координаты', formatCoordinates(place.latitude, place.longitude)],
-  ];
+  const placeDetails = getPlaceDetails(place, routeDifficulty);
 
   return (
-    <section className="place-card" id="place-card">
+    <section className="place-card" id="place-card" ref={cardRef}>
       <div className="place-image-wrap">
         <img src={place.image_url} alt={place.title} className="place-image" />
       </div>
@@ -379,33 +422,143 @@ function PlaceCard({ place }) {
 
         <p className="description">{place.description}</p>
 
+        <div className="why-visit">
+          <span>Почему стоит посетить</span>
+          <p>{getWhyVisitText(place)}</p>
+        </div>
+
         <dl className="details-grid">
-          {placeDetails.map(([label, value]) => (
+          {placeDetails.map(([icon, label, value]) => (
             <div key={label}>
-              <dt>{label}</dt>
+              <dt>
+                <span aria-hidden="true">{icon}</span>
+                {label}
+              </dt>
               <dd>{formatDetailValue(value)}</dd>
             </div>
           ))}
         </dl>
 
         <a className="route-button" href={routeUrl} target="_blank" rel="noreferrer">
-          Открыть маршрут
+          🧭 Открыть маршрут
         </a>
       </div>
     </section>
   );
 }
 
+function getPlaceDetails(place, routeDifficulty) {
+  const details = [
+    ['📍', 'Район', place.city],
+    ['🥾', 'Сложность маршрута', formatRouteDifficulty(routeDifficulty)],
+    ['⏱', 'Время посещения', place.visit_time],
+    ['🚗', 'Парковка', formatParking(place.parking_status, place.parking)],
+    ['🍽', 'Еда рядом', formatFoodNearby(place.food_nearby)],
+    ['🔥', 'Популярность', formatPopularity(place.popularity)],
+  ];
+
+  if (shouldShowSwimming(place)) {
+    details.splice(4, 0, ['🌊', 'Можно купаться', formatSwimming(place.swimming)]);
+  }
+
+  return details;
+}
+
 function getLegacyParkingLabel(parking) {
   if (parking === true) {
-    return 'Есть';
+    return 'Есть парковка';
   }
 
   if (parking === false) {
-    return 'Нет';
+    return 'Парковки нет';
   }
 
   return '';
+}
+
+function shouldShowSwimming(place) {
+  const category = normalizeCategory(place.category);
+  const title = normalizeCategory(place.title).toLowerCase();
+  const swimming = normalizeCategory(place.swimming).toLowerCase();
+
+  return (
+    WATER_CATEGORIES.includes(category) ||
+    WATER_TITLE_KEYWORDS.some((keyword) => title.includes(keyword)) ||
+    ['да', 'можно купаться', 'только летом', 'не рекомендуется'].includes(
+      swimming,
+    )
+  );
+}
+
+function formatRouteDifficulty(value) {
+  const normalizedValue = normalizeCategory(value).toLowerCase();
+  const labels = {
+    легко: '🥾 Легкий маршрут',
+    средне: '🥾 Маршрут средней сложности',
+    сложно: '🥾 Сложный маршрут',
+    'только внедорожник': '🚙 Только внедорожник',
+    'пеший маршрут': '🥾 Пеший маршрут',
+  };
+
+  return labels[normalizedValue] ?? value;
+}
+
+function formatParking(parkingStatus, legacyParking) {
+  const value = normalizeCategory(parkingStatus || getLegacyParkingLabel(legacyParking));
+  const labels = {
+    есть: '🚗 Есть парковка',
+    'есть парковка': '🚗 Есть парковка',
+    ограниченная: '🚗 Парковка ограничена',
+    нет: '🚗 Парковки нет',
+    'парковки нет': '🚗 Парковки нет',
+    'зависит от сезона': '🚗 Парковка зависит от сезона',
+  };
+
+  return labels[value.toLowerCase()] ?? value;
+}
+
+function formatSwimming(value) {
+  const normalizedValue = normalizeCategory(value).toLowerCase();
+  const labels = {
+    да: '🌊 Можно купаться',
+    нет: '🌊 Купаться нельзя',
+    'не рекомендуется': '🌊 Купаться не рекомендуется',
+    'только летом': '🌊 Купание только летом',
+  };
+
+  return labels[normalizedValue] ?? value;
+}
+
+function formatFoodNearby(value) {
+  const normalizedValue = normalizeCategory(value).toLowerCase();
+  const labels = {
+    'есть кафе': '🍽 Есть кафе',
+    'много заведений рядом': '🍽 Много заведений рядом',
+    'лучше взять с собой': '🍽 Лучше взять еду с собой',
+    'нет рядом': '🍽 Еды рядом нет',
+  };
+
+  return labels[normalizedValue] ?? value;
+}
+
+function formatPopularity(value) {
+  const normalizedValue = normalizeCategory(value).toLowerCase();
+  const labels = {
+    'очень популярное': '🔥 Очень популярное место',
+    популярное: '🔥 Популярное место',
+    средняя: '🔥 Средняя популярность',
+    'спокойное место': '🔥 Спокойное место',
+    малоизвестное: '🔥 Малоизвестное место',
+  };
+
+  return labels[normalizedValue] ?? value;
+}
+
+function getWhyVisitText(place) {
+  return (
+    WHY_VISIT_BY_TITLE[place.title] ??
+    'Это место стоит добавить в маршрут ради красивых видов, местной атмосферы и знакомства с Абхазией без лишней спешки.'
+  );
 }
 
 function formatDetailValue(value) {
@@ -418,20 +571,6 @@ function formatDetailValue(value) {
   }
 
   return 'Уточняется';
-}
-
-function formatCoordinates(latitude, longitude) {
-  const normalizedLatitude = Number(latitude);
-  const normalizedLongitude = Number(longitude);
-
-  if (
-    Number.isFinite(normalizedLatitude) &&
-    Number.isFinite(normalizedLongitude)
-  ) {
-    return `${normalizedLatitude.toFixed(4)}, ${normalizedLongitude.toFixed(4)}`;
-  }
-
-  return '';
 }
 
 export default App;
